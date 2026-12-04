@@ -132,6 +132,33 @@
   gap: 1rem;
 }
 
+.projectFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 1.5rem;
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--border-color);
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+}
+
+.projectFooter a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 0.2em;
+}
+
+.nextLink {
+  color: var(--accent-blue);
+}
+
+.contactLink {
+  margin-inline-start: auto;
+  color: var(--text-secondary);
+}
+
 .statusLabel {
   display: inline-block;
   margin-top: 1rem;

@@ -1,21 +1,44 @@
 import type { LoaderFunctionArgs, MetaFunction } from "@remix-run/node";
 import { json } from "@remix-run/node";
 import { Link, useLoaderData, useParams } from "@remix-run/react";
+import { sortProjects } from "~/lib/projectOrder";
 import styles from "~/styles/Projects.module.css";
+
+type ProjectModule = {
+  default: React.ComponentType;
+  frontmatter: {
+    title: string;
+    description: string;
+    order?: number;
+    status?: string;
+    image?: string;
+    imageAlt?: string;
+    githubUrl?: string;
+    liveUrl?: string;
+  };
+};
 
 export const loader = async ({ params }: LoaderFunctionArgs) => {
   const { slug } = params;
-  const projects = import.meta.glob("../../content/projects/*.mdx", { eager: true });
+  const projects = import.meta.glob<ProjectModule>("../../content/projects/*.mdx", { eager: true });
   const projectPath = `../../content/projects/${slug}.mdx`;
-  const project = projects[projectPath] as any;
+  const project = projects[projectPath];
 
   if (!project) {
     throw new Response("Not Found", { status: 404 });
   }
 
-  return json({
-    frontmatter: project.frontmatter,
-  });
+  const sorted = sortProjects(Object.entries(projects).map(([path, mod]) => ({
+    path,
+    title: mod.frontmatter.title,
+    order: mod.frontmatter.order,
+  })));
+  const index = sorted.findIndex(({ path }) => path === projectPath);
+  const nextSlug = sorted.length > 1
+    ? sorted[(index + 1) % sorted.length].path.split("/").pop()?.slice(0, -4)
+    : undefined;
+
+  return json({ frontmatter: project.frontmatter, nextSlug });
 };
 
 export const meta: MetaFunction<typeof loader> = ({ data, params }) => {
@@ -31,14 +54,14 @@ export const meta: MetaFunction<typeof loader> = ({ data, params }) => {
 
 export default function ProjectDetail() {
   const { slug } = useParams();
-  const { frontmatter } = useLoaderData<typeof loader>();
+  const { frontmatter, nextSlug } = useLoaderData<typeof loader>();
   
   // Use import.meta.glob to get all projects
-  const projects = import.meta.glob("../../content/projects/*.mdx", { eager: true });
+  const projects = import.meta.glob<ProjectModule>("../../content/projects/*.mdx", { eager: true });
   
   // Find the project that matches the slug
   const projectPath = `../../content/projects/${slug}.mdx`;
-  const project = projects[projectPath] as any;
+  const project = projects[projectPath];
   
   if (!project) {
     return (
@@ -100,13 +123,12 @@ export default function ProjectDetail() {
         </div>
       )}
 
-      <div style={{ marginTop: "3rem", padding: "1.5rem", border: "1px solid rgba(126, 231, 135, 0.3)", borderRadius: "8px", backgroundColor: "rgba(126, 231, 135, 0.05)", textAlign: "center" }}>
-        <h3 style={{ margin: "0 0 0.5rem 0", color: "#7ee787" }}>Ready to scale your store?</h3>
-        <p style={{ margin: "0 0 1.5rem 0", color: "#c9d1d9" }}>Let's discuss how we can build custom solutions for your business.</p>
-        <a href="https://cal.com/tirso-navarro/15min-meeting" target="_blank" rel="noopener noreferrer" style={{ display: "inline-block", background: "#7ee787", color: "#0d1117", padding: "0.5rem 1.5rem", borderRadius: "4px", textDecoration: "none", fontWeight: "bold" }}>
-          Schedule a Call
-        </a>
-      </div>
+      <footer className={styles.projectFooter}>
+        {nextSlug && !frontmatter.githubUrl && !frontmatter.liveUrl && (
+          <Link to={`/projects/${nextSlug}`} className={styles.nextLink}>Next project →</Link>
+        )}
+        <a href="/#contact" className={styles.contactLink}>Contact</a>
+      </footer>
     </div>
   );
 }
