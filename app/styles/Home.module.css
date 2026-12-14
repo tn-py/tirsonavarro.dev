@@ -120,7 +120,9 @@
 }
 
 .primaryCta {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding: 0.65rem 1.1rem;
   border-radius: 6px;
   background: #081b2c;
@@ -141,14 +143,24 @@
   transform: translateY(1px);
 }
 
-.primaryCta:focus-visible {
+.primaryCta:focus-visible,
+.secondaryCta:focus-visible {
   outline: 2px solid #081b2c;
   outline-offset: 3px;
 }
 
-.ctaNote {
+.secondaryCta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: #12324d;
+  color: #081b2c;
+  text-underline-offset: 0.2em;
+}
+
+.secondaryCta:hover {
+  color: #123c5b;
 }
 
 .srOnly {

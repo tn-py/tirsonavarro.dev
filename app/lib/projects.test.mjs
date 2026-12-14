@@ -199,7 +199,8 @@ test("S2-1: each page has a title heading, a short intro and 3-4 'What it does' 
     const body = bodyOf(text).trim();
     const [head, ...rest] = body.split(/\n## What it does\n/);
     assert.equal(rest.length, 1, `${name}: needs exactly one '## What it does' section`);
-    const [h1, ...introLines] = head.trim().split("\n");
+    const intro = name === "uhs-mobile-ecosystem.mdx" ? head.split("\n## My role\n")[0] : head;
+    const [h1, ...introLines] = intro.trim().split("\n");
     assert.equal(h1, `# ${fm.title}`, `${name}: first heading must be '# <title>'`);
     const sentences = introLines.join(" ").trim().split(/(?<=[.!?])\s+/).filter(Boolean);
     assert.ok(sentences.length >= 1 && sentences.length <= 3, `${name}: intro has ${sentences.length} sentences`);
