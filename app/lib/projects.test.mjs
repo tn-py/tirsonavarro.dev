@@ -7,6 +7,7 @@ const PROJECTS_DIR = new URL("../../content/projects/", import.meta.url);
 
 // The homepage slider lineup, in display order (`order` is position + 1).
 const LINEUP = [
+  "offcut-theme",
   "expo-shopify-storefront",
   "referral-rewards",
   "agent-poker",
@@ -20,6 +21,7 @@ const LINEUP = [
 ];
 const IN_PROGRESS = ["referral-rewards", "refinery", "shopify-ai-shopping", "3mf-studio", "lead-engine"];
 const LIVE_URLS = {
+  "offcut-theme": "https://main-dev-store-opymedr9.myshopify.com",
   "agent-poker": "https://agent-poker-aiis.vercel.app",
 };
 
@@ -54,6 +56,7 @@ const PRIVATE_REPOS = [
   "Transcribe-Script",
   "lead-engine",
   "shopify-loyalty-rewards-app",
+  "offcut-theme",
 ];
 
 // Parses the restricted frontmatter subset used by content/projects/*.mdx:
